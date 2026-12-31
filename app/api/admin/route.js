@@ -4,7 +4,7 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 function valid(req){
  const header=req.headers.get('cookie')||'';
- const token=req.cookies.get('ultimate_admin')?.value||header.split(';').map(x=>x.trim()).find(x=>x.startsWith('ultimate_admin='))?.slice('ultimate_admin='.length)||'';
+ const token=req.headers.get('x-ultimate-session')||req.cookies.get('ultimate_admin')?.value||header.split(';').map(x=>x.trim()).find(x=>x.startsWith('ultimate_admin='))?.slice('ultimate_admin='.length)||'';
  const parts=token.split('.'),secret=process.env.PORTFOLIO_SESSION_SECRET;
  if(!secret||parts.length!==2)return false;
  const ts=Number(parts[0]);if(!Number.isFinite(ts)||Date.now()-ts>14400000||ts>Date.now()+60000)return false;

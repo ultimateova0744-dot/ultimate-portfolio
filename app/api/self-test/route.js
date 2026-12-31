@@ -16,8 +16,7 @@ export async function GET(req){
   const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store',redirect:'manual'});
   result.adminApi=admin.status;
   if(!admin.ok)return Response.json({...result,stage:'admin-api',adminLocation:admin.headers.get('location'),body:await admin.text()},{status:200});
-  const data=await admin.json();result.projectRows=Array.isArray(data.projects)?data.projects.length:-1;result.settingsRows=Array.isArray(data.settings)?data.settings.length:-1;const edge=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/functions/v1/portfolio-admin',{headers:{'x-admin-key':process.env.SUPABASE_ADMIN_FUNCTION_KEY},cache:'no-store'});result.edgeFunctionDirectStatus=edge.status;if(!edge.ok){result.edgeFunctionBody=(await edge.text()).slice(0,180);return Response.json({...result,stage:'edge-function'}, {status:200});}
-  const sendAction=async body=>{const r=await fetch(origin+'/api/admin',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});const t=await r.json().catch(()=>({}));if(!r.ok)throw Error(t.error||'Admin action failed: '+r.status);return t;};
+  const data=await admin.json();result.projectRows=Array.isArray(data.projects)?data.projects.length:-1;result.settingsRows=Array.isArray(data.settings)?data.settings.length:-1;  const sendAction=async body=>{const r=await fetch(origin+'/api/admin',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});const t=await r.json().catch(()=>({}));if(!r.ok)throw Error(t.error||'Admin action failed: '+r.status);return t;};
   const ticket=await sendAction({action:'create_upload',filename:'portfolio-self-test.svg',contentType:'image/svg+xml',size:80});
   const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#0af"/></svg>';

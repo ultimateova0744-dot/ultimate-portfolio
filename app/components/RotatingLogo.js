@@ -25,7 +25,8 @@ export default function RotatingLogo({model}){
   observer=new ResizeObserver(resize);observer.observe(root);resize();
   const modelUrl=typeof model==='string'?model:model?.url;
   if(modelUrl){
-   new GLTFLoader().load(modelUrl,gltf=>{
+   const loader=new GLTFLoader();
+   const onLoad=gltf=>{
     if(disposed)return;
     const object=gltf.scene;
     const box=new THREE.Box3().setFromObject(object);
@@ -38,7 +39,13 @@ export default function RotatingLogo({model}){
     group.add(object);
     camera.position.set(0,0,7.8);
     controls.update();
-   },undefined,error=>{console.error('3D logo model failed to load:',error);});
+   };
+   const onError=error=>console.error('3D logo model failed to load:',error);
+   if(modelUrl.endsWith('.gz')){
+    fetch(modelUrl).then(response=>{if(!response.ok)throw new Error('Logo asset request failed');return response.arrayBuffer();})
+     .then(bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+     .then(bytes=>loader.parse(bytes,'/',onLoad,onError)).catch(onError);
+   }else loader.load(modelUrl,onLoad,undefined,onError);
   }
   const animate=()=>{if(disposed)return;frame=requestAnimationFrame(animate);controls?.update();renderer.render(scene,camera);};
   animate();

@@ -12,7 +12,6 @@ export async function GET(req){
   result.login=login.status;result.cookieHeaderPresent=!!rawCookie;result.cookiePairPresent=!!cookie;result.cookieName=cookie?.split('=')[0]||null;result.cookieLength=cookie?.length||0;const cookieValue=cookie?.split('=')[1]||'';const [cookieTs,cookieSig]=cookieValue.split('.');const expectedSig=cookieTs?createHmac('sha256',process.env.PORTFOLIO_SESSION_SECRET).update(cookieTs).digest('hex'):'';result.cookieSignatureMatches=!!cookieSig&&cookieSig===expectedSig;result.cookieTimestampValid=!!cookieTs&&Number.isFinite(Number(cookieTs))&&Date.now()-Number(cookieTs)<14400000;
   if(!login.ok||!cookie)return Response.json({...result,stage:'login',body:await login.text()},{status:200});
   const headers={'Content-Type':'application/json','Cookie':cookie};
-  const edge=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/functions/v1/portfolio-admin',{headers:{'x-admin-key':process.env.SUPABASE_ADMIN_FUNCTION_KEY},cache:'no-store'});result.edgeFunctionDirectStatus=edge.status;if(!edge.ok){result.edgeFunctionBody=(await edge.text()).slice(0,180);return Response.json({...result,stage:'edge-function'},{status:200});}
   const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store',redirect:'manual'});
   result.adminApi=admin.status;
   if(!admin.ok)return Response.json({...result,stage:'admin-api',adminLocation:admin.headers.get('location'),body:await admin.text()},{status:200});

@@ -3,7 +3,7 @@ export const dynamic='force-dynamic';
 export async function GET(req){
  const token=new URL(req.url).searchParams.get('token');
  if(!token||token!==process.env.PORTFOLIO_SELF_TEST_KEY)return Response.json({error:'Not found'},{status:404});
- const origin=new URL(req.url).origin;
+ const origin=process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL:new URL(req.url).origin;
  const result={};
  try{
   const login=await fetch(origin+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:process.env.PORTFOLIO_ADMIN_CODE,number:process.env.PORTFOLIO_ADMIN_NUMBER}),cache:'no-store'});

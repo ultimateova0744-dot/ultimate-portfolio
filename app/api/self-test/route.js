@@ -4,7 +4,7 @@ export const dynamic='force-dynamic';
 export async function GET(req){
  const token=new URL(req.url).searchParams.get('token');
  if(!token||token!==process.env.PORTFOLIO_SELF_TEST_KEY)return Response.json({error:'Not found'},{status:404});
- const origin=process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL:new URL(req.url).origin;
+ const origin='https://ultimate-ultimate-bbdd.vercel.app';
  const result={};
  try{
   const login=await fetch(origin+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:process.env.PORTFOLIO_ADMIN_CODE,number:process.env.PORTFOLIO_ADMIN_NUMBER}),cache:'no-store'});
@@ -12,9 +12,10 @@ export async function GET(req){
   result.login=login.status;result.cookieHeaderPresent=!!rawCookie;result.cookiePairPresent=!!cookie;result.cookieName=cookie?.split('=')[0]||null;result.cookieLength=cookie?.length||0;const cookieValue=cookie?.split('=')[1]||'';const [cookieTs,cookieSig]=cookieValue.split('.');const expectedSig=cookieTs?createHmac('sha256',process.env.PORTFOLIO_SESSION_SECRET).update(cookieTs).digest('hex'):'';result.cookieSignatureMatches=!!cookieSig&&cookieSig===expectedSig;result.cookieTimestampValid=!!cookieTs&&Number.isFinite(Number(cookieTs))&&Date.now()-Number(cookieTs)<14400000;
   if(!login.ok||!cookie)return Response.json({...result,stage:'login',body:await login.text()},{status:200});
   const headers={'Content-Type':'application/json','Cookie':cookie};
-  const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store'});
+  const edge=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/functions/v1/portfolio-admin',{headers:{'x-admin-key':process.env.SUPABASE_ADMIN_FUNCTION_KEY},cache:'no-store'});result.edgeFunctionDirectStatus=edge.status;if(!edge.ok){result.edgeFunctionBody=(await edge.text()).slice(0,180);return Response.json({...result,stage:'edge-function'},{status:200});}
+  const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store',redirect:'manual'});
   result.adminApi=admin.status;
-  if(!admin.ok)return Response.json({...result,stage:'admin-api',body:await admin.text()},{status:200});
+  if(!admin.ok)return Response.json({...result,stage:'admin-api',adminLocation:admin.headers.get('location'),body:await admin.text()},{status:200});
   const data=await admin.json();result.projectRows=Array.isArray(data.projects)?data.projects.length:-1;result.settingsRows=Array.isArray(data.settings)?data.settings.length:-1;const edge=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/functions/v1/portfolio-admin',{headers:{'x-admin-key':process.env.SUPABASE_ADMIN_FUNCTION_KEY},cache:'no-store'});result.edgeFunctionDirectStatus=edge.status;if(!edge.ok){result.edgeFunctionBody=(await edge.text()).slice(0,180);return Response.json({...result,stage:'edge-function'}, {status:200});}
   const sendAction=async body=>{const r=await fetch(origin+'/api/admin',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});const t=await r.json().catch(()=>({}));if(!r.ok)throw Error(t.error||'Admin action failed: '+r.status);return t;};
   const ticket=await sendAction({action:'create_upload',filename:'portfolio-self-test.svg',contentType:'image/svg+xml',size:80});

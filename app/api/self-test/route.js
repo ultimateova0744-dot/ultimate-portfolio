@@ -7,11 +7,11 @@ export async function GET(req){
  const result={};
  try{
   const login=await fetch(origin+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:process.env.PORTFOLIO_ADMIN_CODE,number:process.env.PORTFOLIO_ADMIN_NUMBER}),cache:'no-store'});
-  const cookie=login.headers.get('set-cookie')?.split(';')[0];
-  result.login=login.status;
+  const rawCookie=login.headers.get('set-cookie');const cookie=rawCookie?.split(';')[0];
+  result.login=login.status;result.cookieHeaderPresent=!!rawCookie;result.cookiePairPresent=!!cookie;result.cookieName=cookie?.split('=')[0]||null;result.cookieLength=cookie?.length||0;
   if(!login.ok||!cookie)return Response.json({...result,stage:'login',body:await login.text()},{status:200});
-  const headers={'Content-Type':'application/json',cookie};
-  const admin=await fetch(origin+'/api/admin',{headers:{cookie},cache:'no-store'});
+  const headers={'Content-Type':'application/json','Cookie':cookie};
+  const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store'});
   result.adminApi=admin.status;
   if(!admin.ok)return Response.json({...result,stage:'admin-api',body:await admin.text()},{status:200});
   const data=await admin.json();result.projectRows=Array.isArray(data.projects)?data.projects.length:-1;result.settingsRows=Array.isArray(data.settings)?data.settings.length:-1;

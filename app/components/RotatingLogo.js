@@ -26,7 +26,7 @@ export default function RotatingLogo({logo}) {
   texture.colorSpace=THREE.SRGBColorSpace;
   const mat=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
   const front=new THREE.Mesh(new THREE.PlaneGeometry(4.22,4.72),mat);front.position.z=.115;group.add(front);
-  const backMat=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+  const backTexture=texture.clone();backTexture.repeat.x=-1;backTexture.offset.x=1;const backMat=new THREE.MeshBasicMaterial({map:backTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
   const back=new THREE.Mesh(new THREE.PlaneGeometry(4.22,4.72),backMat);back.position.z=-.115;back.rotation.y=Math.PI;group.add(back);
   group.rotation.y=-.24;
   const clock=new THREE.Clock();
@@ -34,7 +34,7 @@ export default function RotatingLogo({logo}) {
   observer=new ResizeObserver(resize);observer.observe(root);resize();
   const animate=()=>{if(disposed)return;frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();group.rotation.y=t*.39-.24;group.position.y=Math.sin(t*.8)*.075;renderer.render(scene,camera);};
   animate();
-  return()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();texture.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});renderer.dispose();if(renderer.domElement.parentNode===root)root.removeChild(renderer.domElement);};
+  return()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();texture.dispose();backTexture.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});renderer.dispose();if(renderer.domElement.parentNode===root)root.removeChild(renderer.domElement);};
  },[logo]);
  return <div className="logo-stage" ref={host} aria-label="Ultimate 3D logo rotating through a complete 360 degree turn" role="img"/>;
 }

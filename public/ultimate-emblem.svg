@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000">
+<defs>
+ <linearGradient id="rail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8f7ff"/><stop offset=".35" stop-color="#16c9ff"/><stop offset=".7" stop-color="#0877dc"/><stop offset="1" stop-color="#034078"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#aeb9c9"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="none" stroke="#062c55" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+ <path d="M205 125 V490 C205 655 325 760 450 760 S695 655 695 490 V125"/>
+</g>
+<g fill="none" stroke="url(#rail)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M205 125 V490 C205 655 325 760 450 760 S695 655 695 490 V125"/>
+ <path d="M205 125 L350 115 L430 210 L480 125 L695 125 M205 125 L350 265 L430 210 L480 310 L480 125 M205 125 L205 420 L350 265 L480 310 L480 500 L350 420 L205 420 M205 420 L290 565 L350 420 L480 500 L600 565 L695 490 M290 565 L420 640 L480 500 L600 565 L695 490 M420 640 L420 760 L530 700 L600 565 M350 420 L420 640 L530 700 L695 490"/>
+</g>
+<g fill="#21d8ff" stroke="#9af4ff" stroke-width="7">
+ <circle cx="205" cy="125" r="31"/><circle cx="350" cy="115" r="27"/><circle cx="430" cy="210" r="27"/><circle cx="480" cy="125" r="27"/><circle cx="480" cy="310" r="27"/><circle cx="205" cy="420" r="27"/><circle cx="350" cy="420" r="27"/><circle cx="480" cy="500" r="27"/><circle cx="290" cy="565" r="27"/><circle cx="420" cy="640" r="27"/><circle cx="600" cy="565" r="27"/><circle cx="530" cy="700" r="27"/><circle cx="420" cy="760" r="27"/><circle cx="695" cy="125" r="31"/><circle cx="695" cy="490" r="27"/>
+</g>
+<text x="450" y="920" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="800" letter-spacing="-4" fill="url(#metal)" stroke="#183c60" stroke-width="5" paint-order="stroke">Ultimate</text>
+</svg>

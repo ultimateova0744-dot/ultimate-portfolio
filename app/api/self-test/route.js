@@ -11,8 +11,8 @@ export async function GET(req){
   const rawCookie=login.headers.get('set-cookie');const cookie=rawCookie?.split(';')[0];
   result.login=login.status;result.cookieHeaderPresent=!!rawCookie;result.cookiePairPresent=!!cookie;result.cookieName=cookie?.split('=')[0]||null;result.cookieLength=cookie?.length||0;const cookieValue=cookie?.split('=')[1]||'';const [cookieTs,cookieSig]=cookieValue.split('.');const expectedSig=cookieTs?createHmac('sha256',process.env.PORTFOLIO_SESSION_SECRET).update(cookieTs).digest('hex'):'';result.cookieSignatureMatches=!!cookieSig&&cookieSig===expectedSig;result.cookieTimestampValid=!!cookieTs&&Number.isFinite(Number(cookieTs))&&Date.now()-Number(cookieTs)<14400000;
   if(!login.ok||!cookie)return Response.json({...result,stage:'login',body:await login.text()},{status:200});
-  const headers={'Content-Type':'application/json','Cookie':cookie};
-  const admin=await fetch(origin+'/api/admin',{headers:new Headers({'Cookie':cookie}),cache:'no-store',redirect:'manual'});
+  const sessionToken=cookie.split('=')[1]||'';const headers={'Content-Type':'application/json','x-ultimate-session':sessionToken};
+  const admin=await fetch(origin+'/api/admin',{headers:new Headers({'x-ultimate-session':sessionToken}),cache:'no-store',redirect:'manual'});
   result.adminApi=admin.status;
   if(!admin.ok)return Response.json({...result,stage:'admin-api',adminLocation:admin.headers.get('location'),body:await admin.text()},{status:200});
   const data=await admin.json();result.projectRows=Array.isArray(data.projects)?data.projects.length:-1;result.settingsRows=Array.isArray(data.settings)?data.settings.length:-1;  const sendAction=async body=>{const r=await fetch(origin+'/api/admin',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});const t=await r.json().catch(()=>({}));if(!r.ok)throw Error(t.error||'Admin action failed: '+r.status);return t;};
